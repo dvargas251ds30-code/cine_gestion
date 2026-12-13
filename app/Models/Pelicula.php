@@ -4,9 +4,32 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pelicula extends Model
 {
-    /** @use HasFactory<\Database\Factories\PeliculaFactory> */
     use HasFactory;
+
+    public const CLASIFICACIONES = ['APT', '+14', '+18'];
+
+    public const ESTADOS = [
+        'cartelera'       => 'En cartelera',
+        'proximo_estreno' => 'Próximo estreno',
+        'inactiva'        => 'Inactiva',
+    ];
+
+    protected $fillable = [
+        'titulo',
+        'anio_estreno',
+        'sinopsis',
+        'genero',
+        'duracion_minutos',
+        'clasificacion',
+        'estado',
+    ];
+
+    public function funciones(): HasMany
+    {
+        return $this->hasMany(Funcion::class);
+    }
 }
