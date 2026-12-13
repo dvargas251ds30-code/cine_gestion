@@ -52,5 +52,5 @@
         </tbody>
     </table>
 
-    {{ $salas->links('pagination::simple-default') }}
+    {{ $salas->links() }}
 @endsection

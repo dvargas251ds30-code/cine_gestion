@@ -40,5 +40,5 @@
         </tbody>
     </table>
 
-    {{ $peliculas->links('pagination::simple-default') }}
+    {{ $peliculas->links() }}
 @endsection
