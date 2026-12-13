@@ -15,6 +15,8 @@ class UpdatePeliculaRequest extends StorePeliculaRequest
             Rule::unique('peliculas')
                 ->where('anio_estreno', $this->anio_estreno)
                 ->ignore($this->route('pelicula')),
+                'imagen_archivo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                'imagen_url'     => ['nullable', 'url', 'max:255'],
         ];
 
         return $reglas;

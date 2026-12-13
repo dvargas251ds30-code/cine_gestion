@@ -36,6 +36,15 @@ class PeliculaController extends Controller
 
         return redirect()->route('peliculas.show', $pelicula)
             ->with('ok', 'Película registrada correctamente.');
+        
+        
+        $datos = $request->validated();
+
+        if ($request->hasFile('imagen_archivo')) {
+        $datos['imagen'] = $request->file('imagen_archivo')->store('peliculas', 'public');
+}       elseif ($request->filled('imagen_url')) {
+        $datos['imagen'] = $request->input('imagen_url');
+}
     }
 
     public function show(Pelicula $pelicula)
@@ -68,6 +77,13 @@ class PeliculaController extends Controller
 
         return redirect()->route('peliculas.show', $pelicula)
             ->with('ok', 'Película actualizada.');
+        $datos = $request->validated();
+
+if ($request->hasFile('imagen_archivo')) {
+    $datos['imagen'] = $request->file('imagen_archivo')->store('peliculas', 'public');
+} elseif ($request->filled('imagen_url')) {
+    $datos['imagen'] = $request->input('imagen_url');
+}
     }
 
     public function destroy(Pelicula $pelicula)

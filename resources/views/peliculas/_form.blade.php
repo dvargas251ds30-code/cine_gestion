@@ -51,3 +51,19 @@
     <textarea name="sinopsis" rows="3" @error('sinopsis') aria-invalid="true" @enderror>{{ old('sinopsis', $pelicula->sinopsis) }}</textarea>
     @error('sinopsis') <small>{{ $message }}</small> @enderror
 </label>
+
+
+<form method="POST" action="..." enctype="multipart/form-data" novalidate></form>
+
+<div class="grid">
+    <label>Subir póster (JPG, PNG, WEBP)
+        <input type="file" name="imagen_archivo" accept="image/*">
+        @error('imagen_archivo') <small>{{ $message }}</small> @enderror
+    </label>
+
+    <label>O pegar enlace (URL) de imagen
+        <input type="url" name="imagen_url" placeholder="https://..."
+               value="{{ old('imagen_url', str_starts_with($pelicula->imagen ?? '', 'http') ? $pelicula->imagen : '') }}">
+        @error('imagen_url') <small>{{ $message }}</small> @enderror
+    </label>
+</div>

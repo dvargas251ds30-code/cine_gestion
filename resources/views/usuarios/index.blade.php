@@ -1,40 +1,65 @@
 @extends('layouts.app')
 
-@section('titulo', 'Usuarios')
+@section('titulo', 'Gestión de Usuarios')
 
 @section('contenido')
-    <h1>Usuarios del sistema</h1>
-    <p><a href="{{ route('usuarios.create') }}" role="button">+ Nuevo usuario</a></p>
+    <div class="header-modulo">
+        <div>
+            <h1>👥 Usuarios del Sistema</h1>
+            <small>Administradores, personal de taquilla y clientes registrados</small>
+        </div>
+        <a href="{{ route('usuarios.create') }}" role="button" class="btn-cine" style="width:auto;">
+            + Nuevo Usuario
+        </a>
+    </div>
+
+    <form method="GET" action="{{ route('usuarios.index') }}" class="grid">
+        <input type="search" name="buscar" placeholder="Buscar por nombre, correo o DNI..." value="{{ request('buscar') }}">
+        <select name="rol">
+            <option value="">Todos los roles</option>
+            <option value="administrador" @selected(request('rol') === 'administrador')>Administrador</option>
+            <option value="taquillero" @selected(request('rol') === 'taquillero')>Taquillero</option>
+            <option value="cliente" @selected(request('rol') === 'cliente')>Cliente</option>
+        </select>
+        <button type="submit">Filtrar</button>
+    </form>
 
     <table>
         <thead>
             <tr>
-                <th>DNI</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Edad</th><th></th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>DNI</th>
+                <th>Rol</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
-        @foreach ($usuarios as $u)
+        @forelse ($usuarios as $u)
             <tr>
-                <td>{{ $u->dni }}</td>
-                <td>{{ $u->name }}</td>
+                <td><strong>{{ $u->name }}</strong></td>
                 <td>{{ $u->email }}</td>
-                <td>{{ $u->nombreRol() }}</td>
-                <td>{{ $u->fecha_nacimiento ? $u->fecha_nacimiento->age . ' años' : '—' }}</td>
-                <td class="acciones">
+                <td>{{ $u->dni ?? '—' }}</td>
+                <td>
+                    @if ($u->rol === 'administrador')
+                        <span class="badge-inactivo">Administrador</span>
+                    @elseif ($u->rol === 'taquillero')
+                        <span class="badge-info">Taquillero</span>
+                    @else
+                        <span class="badge-activo">Cliente</span>
+                    @endif
+                </td>
+                <td>
                     <a href="{{ route('usuarios.edit', $u) }}">Editar</a>
-                    @unless ($u->is(auth()->user()))
-                        <form method="POST" action="{{ route('usuarios.destroy', $u) }}"
-                              onsubmit="return confirm('¿Eliminar a este usuario?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="secondary">Eliminar</button>
-                        </form>
-                    @endunless
                 </td>
             </tr>
-        @endforeach
+        @empty
+            <tr><td colspan="5">No se encontraron usuarios.</td></tr>
+        @endforelse
         </tbody>
     </table>
 
-    {{ $usuarios->links() }}
+    <div style="margin-top: 1.5rem;">
+        {{ $usuarios->links() }}
+    </div>
 @endsection

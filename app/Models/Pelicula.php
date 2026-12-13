@@ -19,14 +19,26 @@ class Pelicula extends Model
     ];
 
     protected $fillable = [
-        'titulo',
-        'anio_estreno',
-        'sinopsis',
-        'genero',
-        'duracion_minutos',
-        'clasificacion',
-        'estado',
-    ];
+    'titulo',
+    'anio_estreno',
+    'sinopsis',
+    'imagen',
+    'genero',
+    'duracion_minutos',
+    'clasificacion',
+    'estado',
+];
+
+public function urlImagen(): string
+{
+    if (! $this->imagen) {
+        return 'https://placehold.co/400x600/18202c/ff6b00?text=' . urlencode($this->titulo);
+    }
+
+    return str_starts_with($this->imagen, 'http')
+        ? $this->imagen
+        : asset('storage/' . $this->imagen);
+}
 
     public function funciones(): HasMany
     {

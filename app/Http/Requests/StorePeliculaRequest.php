@@ -46,6 +46,9 @@ class StorePeliculaRequest extends FormRequest
             'anio_estreno'     => 'año de estreno',
             'duracion_minutos' => 'duración en minutos',
             'clasificacion'    => 'clasificación',
+            'imagen_archivo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'imagen_url'     => ['nullable', 'url', 'max:255'],
         ];
     }
+    
 }
