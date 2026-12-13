@@ -6,6 +6,8 @@ use App\Http\Controllers\SalaController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FuncionController;
+use App\Http\Controllers\ProgramacionSalaController;
 
 // Rutas públicas (invitados)
 Route::middleware('guest')->group(function () {
@@ -33,6 +35,28 @@ Route::middleware('auth')->group(function () {
         Route::resource('usuarios', UsuarioController::class)
             ->parameters(['usuarios' => 'usuario'])
             ->except(['show']);
+            Route::middleware('rol:administrador')->group(function () {
+        Route::resource('peliculas', PeliculaController::class)->except(['index', 'show']);
+
+        Route::resource('salas', SalaController::class)->except(['index', 'show', 'destroy']);
+        Route::patch('salas/{sala}/estado', [SalaController::class, 'cambiarEstado'])->name('salas.estado');
+
+        Route::resource('funciones', FuncionController::class)
+            ->parameters(['funciones' => 'funcion'])
+            ->except(['index', 'show']);
+
+        Route::resource('usuarios', UsuarioController::class)
+            ->parameters(['usuarios' => 'usuario'])
+            ->except(['show']);
+    });
+
+    // Cualquier usuario autenticado: ver cartelera, programación por sala y disponibilidad
+    Route::get('programacion-sala', [ProgramacionSalaController::class, 'index'])->name('programacion.sala');
+    Route::resource('peliculas', PeliculaController::class)->only(['index', 'show']);
+    Route::resource('salas', SalaController::class)->only(['index', 'show']);
+    Route::resource('funciones', FuncionController::class)
+        ->parameters(['funciones' => 'funcion'])
+        ->only(['index', 'show']);
     });
 
     // Lectura para cualquier rol autenticado (siempre al final para evitar colisión con /create)

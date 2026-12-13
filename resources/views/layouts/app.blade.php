@@ -23,11 +23,13 @@
             @auth
                 <ul>
                     <li><a href="{{ route('inicio') }}">Inicio</a></li>
+                    <li><a href="{{ route('funciones.index') }}">Cartelera</a></li>
+                    <li><a href="{{ route('programacion.sala') }}">Horarios por Sala</a></li>
                     <li><a href="{{ route('peliculas.index') }}">Películas</a></li>
                     <li><a href="{{ route('salas.index') }}">Salas</a></li>
-                    @if (auth()->user()->tieneRol('administrador'))
-                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
-                    @endif
+              @if (auth()->user()->tieneRol('administrador'))
+                     <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
+            @endif
                 </ul>
                 <ul>
                     <li><small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small></li>
