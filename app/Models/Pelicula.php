@@ -18,15 +18,15 @@ class Pelicula extends Model
         'inactiva'        => 'Inactiva',
     ];
 
-    protected $fillable = [
+  protected $fillable = [
     'titulo',
-    'anio_estreno',
     'sinopsis',
-    'imagen',
-    'genero',
     'duracion_minutos',
     'clasificacion',
+    'genero',
+    'anio_estreno',
     'estado',
+    'imagen',
 ];
 
 public function urlImagen(): string

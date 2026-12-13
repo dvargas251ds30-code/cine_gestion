@@ -2,23 +2,27 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
 
-class UpdatePeliculaRequest extends StorePeliculaRequest
+class UpdatePeliculaRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return true;
+    }
+
     public function rules(): array
     {
-        $reglas = parent::rules();
-
-        $reglas['titulo'] = [
-            'required', 'string', 'max:150',
-            Rule::unique('peliculas')
-                ->where('anio_estreno', $this->anio_estreno)
-                ->ignore($this->route('pelicula')),
-                'imagen_archivo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-                'imagen_url'     => ['nullable', 'url', 'max:255'],
+        return [
+            'titulo'           => ['required', 'string', 'max:150'],
+            'anio_estreno'     => ['required', 'integer', 'min:1900', 'max:2100'],
+            'genero'           => ['required', 'string', 'max:100'],
+            'duracion_minutos' => ['required', 'integer', 'min:1', 'max:500'],
+            'clasificacion'    => ['required', 'string', 'max:20'],
+            'estado'           => ['required', 'in:cartelera,proximo_estreno,inactiva'],
+            'sinopsis'         => ['required', 'string', 'min:5'],
+            'imagen_archivo'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'imagen_url'       => ['nullable', 'string', 'max:1000'],
         ];
-
-        return $reglas;
     }
 }

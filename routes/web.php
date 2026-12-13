@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\LoginController;
-use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\SesionController as LoginController;
+use App\Http\Controllers\RegistroClienteController as RegistroController;
 use App\Http\Controllers\FuncionController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\PeliculaController;

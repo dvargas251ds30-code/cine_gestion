@@ -11,15 +11,13 @@ class Boleto extends Model
     use HasFactory;
 
     protected $fillable = [
-        'venta_id',
-        'funcion_id',
-        'butaca_id',
-        'codigo_unico',
-        'precio_pagado',
-        'utilizado',
-        'validado_en',
-    ];
-
+    'venta_id',
+    'funcion_id',
+    'butaca_id',
+    'codigo_unico',
+    'precio_pagado',
+    'usado',
+];
     protected function casts(): array
     {
         return [

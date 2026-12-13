@@ -6,7 +6,7 @@
     <div class="header-modulo">
         <div>
             <h1>🎟️ Entradas Confirmadas</h1>
-            <small>Comprobante #{{ str_pad($venta->id, 6, '0', STR_PAD_LEFT) }} · Pago con {{ ucfirst($venta->metodo_pago) }}</small>
+            <small>Comprobante #{{ str_pad($venta->id, 6, '0', STR_PAD_LEFT) }} · Emitido por {{ $venta->usuario->name }} ({{ ucfirst($venta->usuario->rol) }})</small>
         </div>
         <a href="{{ route('ventas.index') }}" role="button" class="secondary outline">Ver todas mis entradas</a>
     </div>
@@ -24,7 +24,7 @@
                 <div style="background:#111722; border:1px dashed #ff6b00; border-radius:10px; padding:1rem; text-align:center;">
                     <small style="color:#94a3b8;">BUTACA ASIGNADA</small>
                     <h2 style="margin:0.2rem 0; color:#fff;">{{ $boleto->butaca->codigo }}</h2>
-                    <code style="color:#4ade80;">{{ $boleto->codigo_qr }}</code>
+                    <code style="color:#4ade80;">{{ $boleto->codigo_unico }}</code>
                 </div>
             @endforeach
         </div>

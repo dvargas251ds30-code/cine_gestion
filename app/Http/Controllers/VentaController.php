@@ -17,8 +17,7 @@ class VentaController extends Controller
 
         $ventas = Venta::query()
             ->with(['funcion.pelicula', 'funcion.sala', 'boletos.butaca', 'usuario'])
-            ->when($usuario->tieneRol('cliente'), fn ($q) => $q->where('user_id', $usuario->id))
-            ->when($usuario->tieneRol('taquillero'), fn ($q) => $q->where('taquillero_id', $usuario->id))
+            ->when(! $usuario->tieneRol('administrador'), fn ($q) => $q->where('user_id', $usuario->id))
             ->latest()
             ->paginate(10);
 
@@ -31,20 +30,18 @@ class VentaController extends Controller
         $maxBoletos = $usuario->tieneRol('cliente') ? 8 : 20;
 
         $datos = $request->validate([
-            'butacas'   => ['required', 'array', 'min:1', "max:{$maxBoletos}"],
-            'butacas.*' => ['integer', 'exists:butacas,id'],
+            'butacas'     => ['required', 'array', 'min:1', "max:{$maxBoletos}"],
+            'butacas.*'   => ['integer', 'exists:butacas,id'],
             'metodo_pago' => ['required', 'in:tarjeta,yape,plin,efectivo'],
         ], [
             'butacas.required' => 'Debes seleccionar al menos una butaca en el mapa.',
             'butacas.max'      => "Solo puedes comprar un máximo de {$maxBoletos} entradas por operación.",
         ]);
 
-        // Verificar que la función siga disponible
         if ($funcion->fecha_hora_inicio->isPast()) {
             return back()->withErrors(['butacas' => 'Esta función ya comenzó y no admite compras.']);
         }
 
-        // Verificar que ninguna butaca seleccionada esté ocupada
         $yaOcupadas = Boleto::where('funcion_id', $funcion->id)
             ->whereIn('butaca_id', $datos['butacas'])
             ->exists();
@@ -58,25 +55,20 @@ class VentaController extends Controller
             $total    = $cantidad * $funcion->precio_base;
 
             $venta = Venta::create([
-                'user_id'       => $usuario->tieneRol('cliente') ? $usuario->id : null,
-                'taquillero_id' => $usuario->tieneRol('taquillero') ? $usuario->id : null,
-                'funcion_id'    => $funcion->id,
-                'canal'         => $usuario->tieneRol('cliente') ? 'web' : 'taquilla',
-                'metodo_pago'   => $datos['metodo_pago'],
-                'total'         => $total,
-                'estado'        => 'pagada',
+                'user_id'    => $usuario->id,
+                'funcion_id' => $funcion->id,
+                'total'      => $total,
+                'estado'     => 'confirmado',
             ]);
-
-            foreach ($datos['butacas'] as $butacaId) {
-                Boleto::create([
-                    'venta_id'   => $venta->id,
-                    'funcion_id' => $funcion->id,
-                    'butaca_id'  => $butacaId,
-                    'precio'     => $funcion->precio_base,
-                    'codigo_qr'  => 'CP-' . strtoupper(Str::random(10)),
-                    'usado'      => false,
-                ]);
-            }
+foreach ($datos['butacas'] as $butacaId) {
+    Boleto::create([
+        'venta_id'      => $venta->id,
+        'funcion_id'    => $funcion->id,
+        'butaca_id'     => $butacaId,
+        'codigo_unico'  => 'CP-' . strtoupper(Str::random(10)),
+        'precio_pagado' => $funcion->precio_base,
+    ]);
+}
 
             return $venta;
         });
@@ -89,8 +81,8 @@ class VentaController extends Controller
     {
         $usuario = $request->user();
 
-        if ($usuario->tieneRol('cliente') && $venta->user_id !== $usuario->id) {
-            abort(403, 'No puedes ver comprobantes de otro cliente.');
+        if (! $usuario->tieneRol('administrador') && $venta->user_id !== $usuario->id) {
+            abort(403, 'No puedes ver comprobantes de otro usuario.');
         }
 
         $venta->load(['funcion.pelicula', 'funcion.sala', 'boletos.butaca', 'usuario']);
