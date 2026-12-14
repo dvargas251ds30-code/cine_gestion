@@ -139,6 +139,11 @@ class PeliculaController extends Controller
 
     public function destroy(Pelicula $pelicula)
     {
+        if ($pelicula->funciones()->exists()) {
+            return redirect()->route('peliculas.show', $pelicula)
+                ->with('error', 'No se puede eliminar esta película porque tiene funciones programadas. Cámbiala a estado "Inactiva" desde Editar.');
+        }
+
         if ($pelicula->imagen && ! str_starts_with($pelicula->imagen, 'http')) {
             Storage::disk('public')->delete($pelicula->imagen);
         }
@@ -146,6 +151,6 @@ class PeliculaController extends Controller
         $pelicula->delete();
 
         return redirect()->route('peliculas.index')
-            ->with('ok', 'Película eliminada.');
+            ->with('ok', 'Película eliminada correctamente.');
     }
 }
